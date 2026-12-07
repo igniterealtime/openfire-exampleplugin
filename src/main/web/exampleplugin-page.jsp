@@ -1,9 +1,7 @@
 <%@ page
     import="org.jivesoftware.openfire.XMPPServer,
         org.igniterealtime.openfire.exampleplugin.ExamplePlugin,
-        org.jivesoftware.util.CookieUtils,
         org.jivesoftware.util.ParamUtils,
-        org.jivesoftware.util.StringUtils,
         java.util.HashMap"
     errorPage="error.jsp"%>
 <%@ page import="java.util.Map" %>
@@ -13,21 +11,16 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 
 <%
-    final boolean save = request.getParameter( "save" ) != null;
+    // Only a POST changes anything. Openfire checks the csrf field of POST requests before this page runs (see the
+    // CSRF protection section of the plugin developer guide).
+    final boolean save = "POST".equals( request.getMethod() ) && request.getParameter( "save" ) != null;
 
-    final Cookie csrfCookie = CookieUtils.getCookie( request, "csrf" );
-    final String csrfParam = ParamUtils.getParameter( request, "csrf" );
     final String exampleText = ParamUtils.getParameter( request, "exampletext" );
 
     final ExamplePlugin plugin = (ExamplePlugin) XMPPServer.getInstance().getPluginManager().getPluginByName( "Openfire Plugin Example" ).orElseThrow();
 
     final Map<String, String> errors = new HashMap<>();
     if ( save ) {
-        // CSRF has to be done manually.
-        if ( csrfCookie == null || csrfParam == null || !csrfCookie.getValue().equals( csrfParam ) ) {
-            errors.put( "csrf", "CSRF Failure!" );
-        }
-
         if ( exampleText == null || exampleText.isEmpty() ) {
             errors.put( "exampleText", "" );
         }
@@ -38,10 +31,6 @@
         }
     }
 
-    final String csrf = StringUtils.randomString( 15 );
-    CookieUtils.setCookie( request, response, "csrf", csrf, -1 );
-
-    pageContext.setAttribute( "csrf", csrf );
     pageContext.setAttribute( "errors", errors );
     pageContext.setAttribute( "exampleText", exampleText );
 %>
@@ -52,6 +41,8 @@
         <meta name="pageID" content="example-plugin-page"/>
     </head>
     <body>
+
+    <admin:FlashMessage/>
 
     <c:choose>
         <c:when test="${not empty param.settingsSaved and empty errors}">
@@ -97,7 +88,7 @@
             * <fmt:message key="exampleplugin.required" />
         </span>
 
-        <input type="hidden" name="csrf" value="${csrf}">
+        <input type="hidden" name="csrf" value="<c:out value="${csrf}"/>">
 
     </form>
 
