@@ -12,6 +12,8 @@
     <date>2024-09-12</date>
     <!-- Minimal supported Openfire version, same as Maven "plugins" parent pom -->
     <minServerVersion>5.0.0</minServerVersion>
+    <!-- Admin console CSRF protection, as described in the CSRF protection section of the plugin developer guide -->
+    <csrfProtectionEnabled>true</csrfProtectionEnabled>
     <!-- And if it won't work after:
     <priorToServerVersion>4.3.0</priorToServerVersion>
     -->
